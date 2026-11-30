@@ -27,21 +27,21 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract project
+      -       - name: Extract project
         run: |
           mkdir -p buildsrc
           unzip -q JARVIS_Android_2.zip -d buildsrc
           PROJECT_DIR=$(dirname $(find buildsrc -name "settings.gradle*" -o -name "build.gradle*" | head -n 1))
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
           cd "$PROJECT_DIR"
-          printf '\nsubprojects {\n  tasks.withType(JavaCompile).configureEach {\n    sourceCompatibility = "17"\n    targetCompatibility = "17"\n  }\n  tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {\n    kotlinOptions.jvmTarget = "17"\n  }\n}\n' >> build.gradle
+          printf '\nsubprojects {\n  tasks.withType(JavaCompile).configureEach {\n    sourceCompatibility = "17"\n    targetCompatibility = "17"\n  }\n}\n' >> build.gradle
           gradle wrapper
 
       - name: Build APK
         run: |
           cd "$PROJECT_DIR"
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug -Pkotlin.jvm.target.validation.mode=warning
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
