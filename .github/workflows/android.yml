@@ -26,34 +26,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-          
-        - name: Extract project
+
+      - name: Extract project
         run: |
           mkdir -p buildsrc
           unzip -q JARVIS_Android_2.zip -d buildsrc
           PROJECT_DIR=$(dirname $(find buildsrc -name "settings.gradle*" -o -name "build.gradle*" | head -n 1))
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
           cd "$PROJECT_DIR"
-          
-          # Force both Java and Kotlin to use JVM 17 across the entire project
-          cat << 'EOF' >> build.gradle
-          subprojects {
-              tasks.withType(JavaCompile).configureEach {
-                  sourceCompatibility = "17"
-                  targetCompatibility = "17"
-              }
-              tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-                  kotlinOptions {
-                      jvmTarget = "17"
-                  }
-              }
-          }
-          EOF
-          
+          printf '\nsubprojects {\n  tasks.withType(JavaCompile).configureEach {\n    sourceCompatibility = "17"\n    targetCompatibility = "17"\n  }\n  tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {\n    kotlinOptions.jvmTarget = "17"\n  }\n}\n' >> build.gradle
           gradle wrapper
-          
-        
-
 
       - name: Build APK
         run: |
